@@ -1,0 +1,34 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    
+    // 1. Global Safety Net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Reusable, hardened global helpers
+    function isValidId(id) {
+      return id is string && id.size() <= 64 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isValidHubDoc(docId, data) {
+      return (
+        (docId == 'members' && data.keys().hasAll(['list']) && data.keys().size() == 1 && data.list is list) ||
+        (docId == 'ancestors' && data.keys().hasAll(['list']) && data.keys().size() == 1 && data.list is list) ||
+        (docId == 'gallery' && data.keys().hasAll(['list']) && data.keys().size() == 1 && data.list is list) ||
+        (docId == 'events' && data.keys().hasAll(['list']) && data.keys().size() == 1 && data.list is list) ||
+        (docId == 'feed' && data.keys().hasAll(['list']) && data.keys().size() == 1 && data.list is list) ||
+        (docId == 'messages' && data.keys().hasAll(['threads']) && data.keys().size() == 1 && data.threads is map) ||
+        (docId == 'settings_name' && data.keys().hasAll(['familyName']) && data.keys().size() == 1 && data.familyName is string && data.familyName.size() <= 100)
+      );
+    }
+
+    // 2. Family Hub collection
+    match /family_hub/{docId} {
+      allow read: if isValidId(docId);
+      allow create, update: if isValidId(docId) && isValidHubDoc(docId, request.resource.data);
+      allow delete: if false;
+    }
+  }
+}

@@ -1,0 +1,29 @@
+{
+  "entities": {
+    "FamilyHubDoc": {
+      "title": "Family Hub Document",
+      "description": "A document stored under the family_hub collection containing a specific slice of the shared family state.",
+      "type": "object",
+      "properties": {
+        "list": {
+          "type": "array",
+          "description": "A list of records for members, ancestors, gallery, events, or feed."
+        },
+        "threads": {
+          "type": "object",
+          "description": "A dictionary of messaging threads for the chat tab."
+        },
+        "familyName": {
+          "type": "string",
+          "description": "The custom shared family name string."
+        }
+      }
+    }
+  },
+  "firestore": {
+    "family_hub/{docId}": {
+      "schema": "FamilyHubDoc",
+      "description": "The main collection storing documents representing individual shared features of the Family Hub (members, gallery, chat, calendar, etc.)."
+    }
+  }
+}
